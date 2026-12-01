@@ -1,0 +1,367 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* The drop-down menu of saved drawings, above the code panel. */
+.drawing-bar {
+  padding: 8px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.drawing-select {
+  width: 100%;
+  padding: 5px 8px;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+
+/* Restarts the animation, overlaid on the top-right of the canvas area. */
+.replay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+/* The current code's error, overlaid along the bottom of the canvas area. The
+   canvas underneath keeps the last drawing that worked. */
+.error-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 64px;
+  z-index: 10;
+  margin: 0;
+  padding: 10px 14px;
+  max-height: 40%;
+  overflow: auto;
+  border-left: 3px solid #f07178;
+  border-radius: 4px;
+  background: rgba(40, 16, 22, 0.92);
+  color: #ffb4b4;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* The control panel along the bottom of the canvas area. */
+.controls {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: rgba(26, 26, 46, 0.88);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.control-name { color: #b8a888; }
+.control input[type="range"] {
+  width: 160px;
+  accent-color: #89ddff;
+  cursor: pointer;
+}
+.control-value {
+  min-width: 4ch;
+  color: #e8d8b0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Kaleidoscope controls ──────────────────────────────────────────────── */
+
+.control input[type="checkbox"] {
+  accent-color: #89ddff;
+  cursor: pointer;
+}
+
+/* ── Challenge mode ─────────────────────────────────────────────────────── */
+
+/* Opens and closes challenge mode, beside the replay button. */
+.challenge-toggle {
+  position: absolute;
+  top: 12px;
+  right: 56px;
+  z-index: 10;
+}
+.challenge-toggle.active {
+  background: #3a3a6e;
+  border-color: #89ddff;
+}
+
+/* The puzzle panel: a compact strip across the top of the canvas, between the
+   reveal-code button on the left and the challenge and replay buttons on the
+   right, translucent so the target stays visible underneath. */
+.challenge-panel {
+  position: absolute;
+  top: 12px;
+  left: 56px;
+  right: 170px;
+  max-width: 460px;
+  margin: 0 auto;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #3a3a5e;
+  background: rgba(26, 26, 46, 0.72);
+}
+.challenge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.challenge-select { flex: 1; min-width: 0; padding: 3px 6px; font-size: 13px; }
+.challenge-hint {
+  color: #b8a888;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* The score as a bar that fills to the current percentage. */
+.score-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: #2a2a4a;
+  overflow: hidden;
+}
+.score-fill {
+  height: 100%;
+  background: #89ddff;
+  transition: width 0.25s ease;
+}
+.score-fill.solved { background: #c3e88d; }
+.score-total {
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Bottom of the canvas: the error banner stacked above the controls ──── */
+
+/* One column pinned to the bottom, so the error banner always sits above the
+   controls however many rows they wrap onto. */
+.bottom-stack {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60%;
+  pointer-events: none;
+}
+.bottom-stack > * { pointer-events: auto; }
+.bottom-stack .error-banner,
+.bottom-stack .controls {
+  position: static;
+  max-height: none;
+}
+.bottom-stack .error-banner { flex: 0 1 auto; min-height: 0; }
+.bottom-stack .controls { flex: none; }
+.control input[type="range"] { width: 120px; }
